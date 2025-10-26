@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Love Bloom — A Flower of Encouragement</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg1:#fff7f9; --bg2:#f0f9ff; --ink:#1f2937; --muted:#6b7280;
+      --rose:#ef476f; --rose-2:#ff7a9e; --leaf:#16a34a; --stem:#0e7a3f;
+      --card:#ffffff; --ring:#f1f5f9; --accent:#fb7185; --gold:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    html{-webkit-text-size-adjust:100%}
+    body{
+      margin:0; font-family:"Kanit",system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      color:var(--ink); background:radial-gradient(1200px 700px at 10% -10%, var(--bg2), transparent),
+      radial-gradient(1000px 600px at 90% 10%, #fff0f5, transparent),
+      linear-gradient(180deg, var(--bg1), #ffffff);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    a{color:inherit}
+    .container{max-width:1100px; margin:0 auto; padding:clamp(16px,4vw,24px)}
+
+    .hero{display:grid; grid-template-columns:1.2fr 1fr; gap:clamp(16px,3.5vw,32px); align-items:center; padding:32px 0}
+    .hero h1{font-size:clamp(28px, 6vw, 52px); line-height:1.15; margin:0}
+    .hero p{color:var(--muted); font-size:clamp(14px, 3.4vw, 18px)}
+    .chip{display:inline-flex; gap:8px; align-items:center; background:#fff; border:1px solid var(--ring); border-radius:999px; padding:8px 14px; font-weight:600; box-shadow:0 8px 24px rgba(31,41,55,.06); font-size:clamp(12px,2.8vw,14px)}
+
+    .cta{display:flex; gap:12px; margin-top:18px; flex-wrap:wrap}
+    button{appearance:none; border:none; cursor:pointer; font-family:inherit; touch-action:manipulation}
+    .btn{
+      padding:14px 18px; min-height:44px; border-radius:14px; background:var(--accent); color:#fff; font-weight:700; letter-spacing:.2px;
+      box-shadow:0 10px 20px rgba(251,113,133,.25); transform:translateY(0); transition:transform .18s ease;
+    }
+    .btn:hover{transform:translateY(-2px)}
+    .btn-ghost{
+      padding:14px 16px; min-height:44px; border-radius:14px; background:#fff; border:1px solid var(--ring); color:var(--ink); font-weight:600; transition:transform .18s ease;
+    }
+
+    .stage{position:relative; width:100%; aspect-ratio:1/1; background:linear-gradient(180deg, #ffffff 0%, #fff6f9 100%);
+      border:1px solid var(--ring); border-radius:20px; box-shadow:0 12px 30px rgba(31,41,55,.08); overflow:hidden}
+    @media (min-width:768px) and (max-width:1024px){.stage{aspect-ratio:4/3}}
+    .hint{position:absolute; bottom:10px; left:50%; transform:translateX(-50%); color:var(--muted); font-size:12px}
+
+    .petal{position:fixed; width:14px; height:18px; background:radial-gradient(circle at 40% 40%, #fff, #ffd1dc 60%, #ff9cb7 100%);
+      border-radius:50% 50% 50% 50%/60% 60% 40% 40%; pointer-events:none; opacity:.85; filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}
+    @keyframes drift { to { transform:translate(var(--dx), 100vh) rotate(var(--rot)); opacity:.95 } }
+
+    .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:26px 0}
+    .card{background:var(--card); border:1px solid var(--ring); border-radius:18px; padding:18px; box-shadow:0 8px 24px rgba(31,41,55,.06)}
+    .card h3{margin:.2rem 0 0.4rem 0}
+    .card p{margin:.2rem 0; color:var(--muted)}
+
+    .backdrop{position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; place-items:center; padding:22px}
+    .modal{max-width:min(680px,92vw); width:100%; background:#fff; border-radius:20px; border:1px solid var(--ring); padding:22px 20px 18px; box-shadow:0 30px 60px rgba(0,0,0,.2)}
+    .modal h2{margin:0}
+    .modal p{color:var(--muted); font-size:16px}
+    .close{float:right; font-size:16px; background:#fff; border:1px solid var(--ring); border-radius:10px; padding:8px 12px; min-height:40px}
+    @media (max-width:520px){
+      .backdrop{align-items:flex-end}
+      .modal{border-radius:22px 22px 0 0; padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+    }
+
+    footer{margin:24px 0 40px; text-align:center; color:var(--muted); font-size:14px}
+
+    svg{display:block; width:100%; height:100%}
+    .bloom-petal{transform-origin:50% 70%; opacity:0; transform:scale(.3) rotate(var(--r));
+      animation:bloom .9s ease forwards; animation-delay:var(--d)}
+    @keyframes bloom{ to {opacity:1; transform:scale(1) rotate(var(--r))} }
+    .stem{stroke:var(--stem); stroke-width:6; stroke-linecap:round}
+    .leaf{fill:var(--leaf)}
+    .center{fill:#ffd166; filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}
+
+    @media (max-width: 920px){ .hero{grid-template-columns:1fr; } .grid{grid-template-columns:1fr 1fr} }
+    @media (max-width: 620px){ .grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div>
+        <span class="chip">🌸 A little page to cheer up <strong id="who">My Love</strong></span>
+        <h1>Even on tough days, this flower blooms just for <span style="color:var(--rose)">you</span>.</h1>
+        <p>You’re doing great. I’m always by your side ♡</p>
+        <div class="cta">
+          <button id="btnBloom" class="btn">Touch to let the flower bloom ✿</button>
+          <button id="btnLetter" class="btn-ghost">Open a short letter 💌</button>
+        </div>
+      </div>
+      <div class="stage" aria-label="flower box">
+        <svg viewBox="0 0 300 300">
+          <path class="stem" d="M150 300 C 150 260, 155 240, 150 220 C 145 200, 150 180, 150 160" fill="none" />
+          <path class="leaf" d="M150 210 C 110 190, 95 170, 120 160 C 140 155, 150 170, 150 180 Z"/>
+          <path class="leaf" d="M152 195 C 190 175, 210 155, 185 145 C 165 142, 155 158, 150 170 Z"/>
+          <g id="petals">
+            <path class="bloom-petal" style="--d:.0s;--r:8deg" fill="var(--rose)" d="M150 160 C 130 150, 120 130, 145 120 C 165 115, 175 130, 170 145 Z"/>
+            <path class="bloom-petal" style="--d:.05s;--r:-8deg" fill="var(--rose-2)" d="M150 160 C 170 150, 180 130, 155 120 C 135 115, 125 130, 130 145 Z"/>
+            <path class="bloom-petal" style="--d:.12s;--r:16deg" fill="var(--rose)" d="M150 158 C 135 148, 128 138, 145 132 C 160 128, 165 140, 162 150 Z"/>
+            <path class="bloom-petal" style="--d:.18s;--r:-16deg" fill="var(--rose-2)" d="M150 158 C 165 148, 172 138, 155 132 C 140 128, 135 140, 138 150 Z"/>
+            <circle class="center" cx="150" cy="155" r="10"/>
+          </g>
+        </svg>
+        <div class="hint">Click to bloom petals & let them fall beautifully</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Take a deep breath</h3>
+        <p>Close your eyes for 10 seconds, breathe in deeply, and tell yourself — “I’m okay. I can keep going.”</p>
+      </div>
+      <div class="card">
+        <h3>You did great today</h3>
+        <p>You don’t need to be perfect. Every small step forward makes me proud of you.</p>
+      </div>
+      <div class="card">
+        <h3>I’m right here</h3>
+        <p>If things feel heavy, let me carry a bit of it for you. We’ll get through it together 💕</p>
+      </div>
+    </div>
+
+  
+  </div>
+
+  <div id="letter" class="backdrop" aria-hidden="true">
+    <div class="modal">
+      <button class="close" id="closeLetter">Close</button>
+      <h2>To Nang 💗</h2>
+      <div id="lbody" style="margin-top:10px; line-height:1.7"></div>
+    </div>
+  </div>
+
+  <script>
+    const HER_NAME = "My Love";
+    const LETTER_LINES = [
+     "You’ve been working so hard, and I’m so proud of you. No matter how stressful it gets, remember to breathe and take things one step at a time. I’m right here by your side, always. 💞"
+    ];
+
+    document.getElementById('who').textContent = HER_NAME;
+
+    function spawnPetal(){
+      const el = document.createElement('span');
+      el.className = 'petal';
+      const startX = Math.random()*100;
+      const driftX = (Math.random()*40 - 20) + 'vw';
+      const rot = (Math.random()*360 - 180) + 'deg';
+      const duration = 6 + Math.random()*6;
+      el.style.left = startX + 'vw';
+      el.style.top = '-5vh';
+      el.style.setProperty('--dx', driftX);
+      el.style.setProperty('--rot', rot);
+      el.style.animation = `drift ${duration}s linear forwards`;
+      document.body.appendChild(el);
+      setTimeout(()=> el.remove(), duration*1000);
+    }
+    function burst(n=24){ for(let i=0;i<n;i++) setTimeout(spawnPetal, i*80) }
+
+    const petals = [...document.querySelectorAll('.bloom-petal')];
+    let bloomed = false;
+    function bloom(){
+      if(bloomed) { burst(16); return; }
+      petals.forEach((p,i)=>{
+        p.style.animation = 'none';
+        p.offsetHeight;
+        p.style.animation = `bloom .9s ease forwards`;
+        p.style.animationDelay = (i*0.08) + 's';
+      });
+      burst(28);
+      bloomed = true;
+    }
+
+    document.getElementById('btnBloom').addEventListener('click', bloom);
+
+    const letter = document.getElementById('letter');
+    const lbody = document.getElementById('lbody');
+    document.getElementById('btnLetter').addEventListener('click', ()=>{
+      lbody.innerHTML = LETTER_LINES.map(t=>`<p>${t}</p>`).join('');
+      letter.style.display = 'grid';
+      burst(18);
+    });
+    document.getElementById('closeLetter').addEventListener('click', ()=> letter.style.display='none');
+    letter.addEventListener('click', (e)=>{ if(e.target===letter) letter.style.display='none' });
+
+    window.addEventListener('load', ()=> setTimeout(()=> burst(12), 600));
+  </script>
+</body>
+</html>
